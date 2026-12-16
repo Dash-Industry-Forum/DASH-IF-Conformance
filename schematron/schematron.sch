@@ -50,6 +50,8 @@
             <profile uri='http://dashif.org/guidelines/dash-if-uhd#vp9-hdr'>VP9-HDR profile</profile>
             <profile uri='urn:dvb:dash:profile:dvb-dash:2014'>DVB-DASH 2014 profile</profile>
             <profile uri='urn:dvb:dash:profile:dvb-dash:2017'>DVB-DASH 2017 profile</profile>
+            <profile uri='urn:dvb:dash:profile:dvb-dash:isoff-ext-live:2014'>DVB-DASH extended live profile</profile>
+            <profile uri='urn:dvb:dash:profile:dvb-dash:isoff-ext-on-demand:2014'>DVB-DASH extended on-demand profile</profile>
             <profile uri='urn:hbbtv:dash:profile:isoff-live:2012'>HbbTV 1.5 profile</profile>
             <profile uri='urn:mpeg:dash:profile:cmaf:2019'>DASH CMAF 2019 Profile</profile>
             <profile uri='urn:cta:wave:test-content-media-profile:2022'>CTA Wave Test Profile 2022</profile>
