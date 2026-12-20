@@ -87,7 +87,7 @@ class Initialization extends InitSegmentComponent
 
         $this->audioCase->pathAdd(
             path: $representation->path() . "-init",
-            result: $audioConfiguration['SampleRate'] != '',
+            result: ($audioConfiguration['SampleRate'] ?? '') != '',
             severity: "FAIL",
             pass_message: "Sample rate found",
             fail_message: "Sample rate not found",
@@ -95,7 +95,7 @@ class Initialization extends InitSegmentComponent
 
         $this->audioCase->pathAdd(
             path: $representation->path() . "-init",
-            result: $audioConfiguration['Channels'] != '',
+            result: ($audioConfiguration['Channels'] ?? '') != '',
             severity: "FAIL",
             pass_message: "Channel count found",
             fail_message: "Channel count not found",

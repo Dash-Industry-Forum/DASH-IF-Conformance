@@ -235,11 +235,11 @@ class MP4BoxRepresentation extends RepresentationInterface
         }
         $handlerType = $this->getHandlerType();
         if ($handlerType == 'soun') {
-            $sampleDescriptionBoxes = $this->payload->getElementsByTagName("MPEGAudioSampleDescriptionBox");
-            if (count($sampleDescriptionBoxes) == 0) {
+            $audioEntry = $this->getAudioSampleEntry();
+            if (!$audioEntry) {
                 return null;
             }
-            return $sampleDescriptionBoxes->item(0)->getAttribute('Type');
+            return $audioEntry->getAttribute('Type');
         }
         if ($handlerType == 'vide') {
             $sampleDescriptionBoxes = $this->payload->getElementsByTagName("AVCSampleEntryBox");
@@ -818,15 +818,31 @@ class MP4BoxRepresentation extends RepresentationInterface
         if (!$this->payload) {
             return $res;
         }
-        $audioRecords = $this->payload->getElementsByTagName('MPEGAudioSampleDescriptionBox');
-        if (count($audioRecords) == 0) {
+        $audioEntry = $this->getAudioSampleEntry();
+        if (!$audioEntry) {
             return $res;
         }
-        foreach ($audioRecords->item(0)->getAttributeNames() as $attName) {
-            $res[$attName] = $audioRecords->item(0)->getAttribute($attName);
+        foreach ($audioEntry->getAttributeNames() as $attName) {
+            $res[$attName] = $audioEntry->getAttribute($attName);
         }
 
         return $res;
+    }
+
+    /**
+     * The first audio sample entry. MP4Box dumps an mp4a entry as
+     * MPEGAudioSampleDescriptionBox, and other audio entries (Opus, fLaC)
+     * as AudioSampleDescriptionBox, with the same SampleRate and Channels.
+     **/
+    private function getAudioSampleEntry(): ?\DOMElement
+    {
+        foreach (['MPEGAudioSampleDescriptionBox', 'AudioSampleDescriptionBox'] as $tagName) {
+            $entries = $this->payload->getElementsByTagName($tagName);
+            if (count($entries) > 0) {
+                return $entries->item(0);
+            }
+        }
+        return null;
     }
 
     /**
