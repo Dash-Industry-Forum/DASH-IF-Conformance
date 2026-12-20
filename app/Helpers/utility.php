@@ -11,7 +11,7 @@ if (!function_exists('dom_direct_children')) {
     {
         $res = [];
         foreach ($dom->childNodes as $child) {
-            if ($child->nodeName == $name) {
+            if ($child->localName == $name) {
                 $res[] = $child;
             }
         }
