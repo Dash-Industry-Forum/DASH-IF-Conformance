@@ -73,7 +73,9 @@ class XLink
             if (!$adopted) {
                 continue;
             }
-            if ($child->nodeName == 'Period') {
+            //By local name and namespace: a prefixed <d:Period> is a Period,
+            //an extension's element of the same name is not
+            if ($child->localName == 'Period' && $child->namespaceURI == $sourceMpd->namespaceURI) {
                 $mpdNode->appendChild($this->resolvePeriod($resolvedDocument, $adopted));
             } else {
                 $mpdNode->appendChild($adopted);
