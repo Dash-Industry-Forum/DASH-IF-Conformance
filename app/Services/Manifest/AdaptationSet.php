@@ -53,6 +53,27 @@ class AdaptationSet
         return $this->dom->getAttribute($attribute);
     }
 
+    /**
+     * The set's mimeType. mimeType is a common attribute, so a manifest may
+     * carry it on the Representations instead (ffmpeg's DASH muxer does);
+     * then it is theirs, when all Representations of the set agree.
+     **/
+    public function getMimeType(): string
+    {
+        $mimeType = $this->getAttribute('mimeType');
+        if ($mimeType != '') {
+            return $mimeType;
+        }
+        $found = [];
+        foreach ($this->allRepresentations() as $representation) {
+            $found[$representation->getAttribute('mimeType')] = true;
+        }
+        if (count($found) == 1) {
+            return (string) array_key_first($found);
+        }
+        return '';
+    }
+
     public function getTransientAttribute(string $attribute): string
     {
         $myAttribute = $this->getAttribute($attribute);

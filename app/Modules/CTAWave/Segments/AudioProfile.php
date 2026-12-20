@@ -64,7 +64,7 @@ class AudioProfile extends AdaptationComponent
     //Public validation functions
     public function validateAdaptationSet(AdaptationSet $adaptationSet): void
     {
-        if ($adaptationSet->getAttribute('mimeType') != 'audio/mp4') {
+        if ($adaptationSet->getMimeType() != 'audio/mp4') {
             return;
         }
         $segmentManager = app(SegmentManager::class);

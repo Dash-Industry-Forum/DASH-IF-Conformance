@@ -65,8 +65,8 @@ class SubtitleProfile extends AdaptationComponent
     public function validateAdaptationSet(AdaptationSet $adaptationSet): void
     {
         if (
-            $adaptationSet->getAttribute('mimeType') == 'audio/mp4' ||
-            $adaptationSet->getAttribute('mimeType') == 'video/mp4'
+            $adaptationSet->getMimeType() == 'audio/mp4' ||
+            $adaptationSet->getMimeType() == 'video/mp4'
         ) {
             return;
         }

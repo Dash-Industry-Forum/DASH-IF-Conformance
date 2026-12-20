@@ -63,7 +63,7 @@ class VideoProfile extends AdaptationComponent
     //Public validation functions
     public function validateAdaptationSet(AdaptationSet $adaptationSet): void
     {
-        if ($adaptationSet->getAttribute('mimeType') != 'video/mp4') {
+        if ($adaptationSet->getMimeType() != 'video/mp4') {
             return;
         }
         $segmentManager = app(SegmentManager::class);
