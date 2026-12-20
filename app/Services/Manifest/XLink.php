@@ -49,38 +49,27 @@ class XLink
         $xmlDocument = new \DOMDocument();
         $xmlDocument->loadXML($manifest);
 
-        $resolvedDocument = new \DOMDocument();
-        $resolvedDocument->formatOutput = true;
-
-        //Adopt MPD
-        $sourceMpd = $xmlDocument->getElementsByTagName('MPD')->item(0);
-        $mpdNode = $resolvedDocument->adoptNode($sourceMpd->cloneNode(false));
-        $resolvedDocument->appendChild($mpdNode);
-
-
-        //Adopt the MPD's children in order, resolving Periods. Every other
-        //child (BaseURL, ProgramInformation, ServiceDescription, UTCTiming...,
-        //and any text, so the schema check still sees it) is kept as it is,
-        //so an MPD-level BaseURL still applies
-        foreach ($sourceMpd->childNodes as $child) {
-            $adopted = $resolvedDocument->adoptNode($child->cloneNode(true));
-            if (!$adopted) {
-                continue;
-            }
+        //Resolve the Periods in place. Everything else stays as it was: the
+        //MPD's other children (BaseURL, ProgramInformation, UTCTiming...) and
+        //its text, so the schema check still sees them, and the DOCTYPE, so
+        //an internal entity used in the manifest stays defined
+        $mpd = $xmlDocument->getElementsByTagName('MPD')->item(0);
+        foreach (iterator_to_array($mpd->childNodes) as $child) {
             //By local name and namespace: a prefixed <d:Period> is a Period,
             //an extension's element of the same name is not
             if (
-                $adopted instanceof \DOMElement &&
-                $adopted->localName == 'Period' &&
-                $adopted->namespaceURI == $sourceMpd->namespaceURI
+                $child instanceof \DOMElement &&
+                $child->localName == 'Period' &&
+                $child->namespaceURI == $mpd->namespaceURI
             ) {
-                $mpdNode->appendChild($this->resolvePeriod($resolvedDocument, $adopted));
-            } else {
-                $mpdNode->appendChild($adopted);
+                $resolved = $this->resolvePeriod($xmlDocument, $child);
+                if ($resolved !== $child) {
+                    $mpd->replaceChild($resolved, $child);
+                }
             }
         }
 
-        $resolvedPayload = $resolvedDocument->saveXML();
+        $resolvedPayload = $xmlDocument->saveXML();
         return $resolvedPayload;
     }
 }
