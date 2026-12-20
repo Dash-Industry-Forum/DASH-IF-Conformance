@@ -92,6 +92,11 @@ class XLink
             }
         }
 
+        //Written as UTF-8 whatever the manifest declared: a Period an xlink
+        //brings in may hold characters the declared encoding cannot write,
+        //in a name or a CDATA section, where no character reference can
+        //stand in for them
+        $xmlDocument->encoding = 'UTF-8';
         $resolvedPayload = $xmlDocument->saveXML();
         return $resolvedPayload;
     }
