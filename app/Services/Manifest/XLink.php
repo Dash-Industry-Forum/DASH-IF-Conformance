@@ -59,23 +59,21 @@ class XLink
 
 
         //Adopt the MPD's children in order, resolving Periods. Every other
-        //child (BaseURL, ProgramInformation, ServiceDescription, UTCTiming...)
-        //is kept as it is, so an MPD-level BaseURL still applies
+        //child (BaseURL, ProgramInformation, ServiceDescription, UTCTiming...,
+        //and any text, so the schema check still sees it) is kept as it is,
+        //so an MPD-level BaseURL still applies
         foreach ($sourceMpd->childNodes as $child) {
-            if (!($child instanceof \DOMElement)) {
-                continue;
-            }
-            /**
-             * @var \DOMElement|false $adopted
-             * This actually is a DOMELement, but PHPStan complains if we don't tell it so
-             **/
             $adopted = $resolvedDocument->adoptNode($child->cloneNode(true));
             if (!$adopted) {
                 continue;
             }
             //By local name and namespace: a prefixed <d:Period> is a Period,
             //an extension's element of the same name is not
-            if ($child->localName == 'Period' && $child->namespaceURI == $sourceMpd->namespaceURI) {
+            if (
+                $adopted instanceof \DOMElement &&
+                $adopted->localName == 'Period' &&
+                $adopted->namespaceURI == $sourceMpd->namespaceURI
+            ) {
                 $mpdNode->appendChild($this->resolvePeriod($resolvedDocument, $adopted));
             } else {
                 $mpdNode->appendChild($adopted);
