@@ -139,8 +139,9 @@ if (!function_exists('mergeSegmentAccess')) {
 if (! function_exists('isAbsoluteURL')) {
     function isAbsoluteURL(string $url): bool
     {
+        //parse_url() returns false on a seriously malformed URL, which is not absolute either
         $parsedUrl = parse_url($url);
-        return array_key_exists("scheme", $parsedUrl) && array_key_exists("host", $parsedUrl);
+        return is_array($parsedUrl) && array_key_exists("scheme", $parsedUrl) && array_key_exists("host", $parsedUrl);
     }
 }
 
