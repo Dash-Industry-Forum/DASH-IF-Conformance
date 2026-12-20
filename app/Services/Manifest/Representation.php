@@ -42,7 +42,8 @@ class Representation
         $myBase = '';
         $baseUrls = dom_direct_children_by_tag_name($this->dom, 'BaseURL');
         if (count($baseUrls)) {
-            $myBase = $baseUrls[0]->nodeValue;
+            //BaseURL is an xs:anyURI, so whitespace around it is not part of the URL
+            $myBase = trim($baseUrls[0]->textContent);
         }
         return Uri::fromBaseUri(
             $myBase,

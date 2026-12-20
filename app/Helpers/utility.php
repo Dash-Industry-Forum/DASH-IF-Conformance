@@ -5,13 +5,16 @@ use Illuminate\Contracts\Filesystem\Filesystem;
 
 if (!function_exists('dom_direct_children')) {
     /**
+     * The direct children with this local name, in the parent's namespace,
+     * so a prefix (<d:BaseURL>) does not hide one and another namespace's
+     * element of the same name is not taken for it.
      * @return array<\DomNode>
      **/
     function dom_direct_children_by_tag_name(\DomElement $dom, string $name): array
     {
         $res = [];
         foreach ($dom->childNodes as $child) {
-            if ($child->nodeName == $name) {
+            if ($child->localName == $name && $child->namespaceURI == $dom->namespaceURI) {
                 $res[] = $child;
             }
         }
