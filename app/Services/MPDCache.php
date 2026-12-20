@@ -129,9 +129,11 @@ class MPDCache
         if (!$dom) {
             return '';
         }
-        $baseUrls = $dom->getElementsByTagName('BaseURL');
+        // only the MPD's own BaseURL: getElementsByTagName() would also find
+        // one inside a Period, which Period::getBaseUrl() resolves again
+        $baseUrls = dom_direct_children_by_tag_name($dom, 'BaseURL');
         if (count($baseUrls)) {
-            $myBase = $baseUrls->item(0)->nodeValue;
+            $myBase = $baseUrls[0]->nodeValue;
         }
         $urlPath = Cache::get(cache_path(['mpd','url']), '');
         if (!$urlPath) {
