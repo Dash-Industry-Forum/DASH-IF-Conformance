@@ -133,7 +133,8 @@ class MPDCache
         // one inside a Period, which Period::getBaseUrl() resolves again
         $baseUrls = dom_direct_children_by_tag_name($dom, 'BaseURL');
         if (count($baseUrls)) {
-            $myBase = $baseUrls[0]->nodeValue;
+            //BaseURL is an xs:anyURI, so whitespace around it is not part of the URL
+            $myBase = trim($baseUrls[0]->textContent);
         }
         $urlPath = Cache::get(cache_path(['mpd','url']), '');
         if (!$urlPath) {
