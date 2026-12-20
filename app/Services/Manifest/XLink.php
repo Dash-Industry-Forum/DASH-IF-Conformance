@@ -53,20 +53,30 @@ class XLink
         $resolvedDocument->formatOutput = true;
 
         //Adopt MPD
-        $mpdNode = $resolvedDocument->adoptNode($xmlDocument->getElementsByTagName('MPD')->item(0)->cloneNode(false));
+        $sourceMpd = $xmlDocument->getElementsByTagName('MPD')->item(0);
+        $mpdNode = $resolvedDocument->adoptNode($sourceMpd->cloneNode(false));
         $resolvedDocument->appendChild($mpdNode);
 
 
-        //Adopt Periods
-        $periods = $xmlDocument->getElementsByTagName('Period');
-        foreach ($periods as $period) {
+        //Adopt the MPD's children in order, resolving Periods. Every other
+        //child (BaseURL, ProgramInformation, ServiceDescription, UTCTiming...)
+        //is kept as it is, so an MPD-level BaseURL still applies
+        foreach ($sourceMpd->childNodes as $child) {
+            if (!($child instanceof \DOMElement)) {
+                continue;
+            }
             /**
              * @var \DOMElement|false $adopted
              * This actually is a DOMELement, but PHPStan complains if we don't tell it so
              **/
-            $adopted = $resolvedDocument->adoptNode($period->cloneNode(true));
-            if ($adopted) {
+            $adopted = $resolvedDocument->adoptNode($child->cloneNode(true));
+            if (!$adopted) {
+                continue;
+            }
+            if ($child->nodeName == 'Period') {
                 $mpdNode->appendChild($this->resolvePeriod($resolvedDocument, $adopted));
+            } else {
+                $mpdNode->appendChild($adopted);
             }
         }
 
